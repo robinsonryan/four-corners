@@ -6,18 +6,15 @@ namespace RobinsonRyan\FourCorners\Tests;
 
 use BackedEnum;
 use DateTimeInterface;
+use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Orchestra\Testbench\TestCase as Orchestra;
 use RobinsonRyan\FourCorners\FourCornersServiceProvider;
 use Spatie\LaravelData\LaravelDataServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->setUpDatabase();
-    }
+    use RefreshDatabase;
 
     protected function getPackageProviders($app): array
     {
@@ -32,14 +29,31 @@ abstract class TestCase extends Orchestra
         // Set app key
         $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
 
-        // Database
+        // The package schema relies on PostgreSQL's native uuidv7() as a column
+        // default, so the suite runs against a real Postgres database (the DDEV
+        // `db` service) rather than SQLite.
         $app['config']->set('database.default', 'testing');
         $app['config']->set('database.connections.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
+            'driver' => 'pgsql',
+            'host' => env('FOUR_CORNERS_TEST_DB_HOST', 'db'),
+            'port' => (int) env('FOUR_CORNERS_TEST_DB_PORT', 5432),
+            'database' => env('FOUR_CORNERS_TEST_DB_DATABASE', 'testing'),
+            'username' => env('FOUR_CORNERS_TEST_DB_USERNAME', 'db'),
+            'password' => env('FOUR_CORNERS_TEST_DB_PASSWORD', 'db'),
+            'charset' => 'utf8',
             'prefix' => '',
-            'foreign_key_constraints' => true,
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
         ]);
+
+        // Register the package migrations with the migrator so the one-time
+        // RefreshDatabase migration run picks them up. Registering the path —
+        // rather than calling loadMigrationsFrom() — keeps Testbench from
+        // tearing the schema down and rebuilding it per test.
+        $app->afterResolving('migrator', static function (Migrator $migrator): void {
+            $migrator->path(__DIR__.'/../database/migrations');
+        });
 
         // Package config
         $app['config']->set('four_corners.id_type', 'uuid7');
@@ -112,10 +126,5 @@ abstract class TestCase extends Orchestra
                 'enable_synths' => false,
             ],
         ]);
-    }
-
-    protected function setUpDatabase(): void
-    {
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
     }
 }

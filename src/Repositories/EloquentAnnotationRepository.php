@@ -7,6 +7,7 @@ namespace RobinsonRyan\FourCorners\Repositories;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RobinsonRyan\FourCorners\Contracts\AnnotationRepositoryInterface;
 use RobinsonRyan\FourCorners\Enums\AnnotationStatus;
 use RobinsonRyan\FourCorners\Exceptions\AnnotationNotFoundException;
@@ -21,6 +22,13 @@ final class EloquentAnnotationRepository implements AnnotationRepositoryInterfac
 
     public function find(string $id): ?DocumentAnnotation
     {
+        // A malformed key is "not found", not a query. PostgreSQL rejects a
+        // non-uuid string bound to a uuid column (SQLSTATE 22P02) before the
+        // lookup runs, which would surface as a 500 instead of a 404.
+        if (! $this->isWellFormedKey($id)) {
+            return null;
+        }
+
         return DocumentAnnotation::find($id);
     }
 
@@ -42,6 +50,13 @@ final class EloquentAnnotationRepository implements AnnotationRepositoryInterfac
 
         /** @var DocumentAnnotation */
         return $annotation->fresh();
+    }
+
+    private function isWellFormedKey(string $id): bool
+    {
+        return config('four_corners.id_type') === 'uuid7'
+            ? Str::isUuid($id)
+            : ctype_digit($id);
     }
 
     public function getPendingByType(string|int $documentTypeId, int $limit = 50): Collection

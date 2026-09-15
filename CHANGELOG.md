@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-09-15
+
+### Changed
+- **BREAKING: in `uuid7` mode the database generates every primary key, and that needs PostgreSQL 18.** `ConfiguresIdentifiers` no longer mints keys on a `creating` hook; the three create migrations now declare `default(DB::raw('uuidv7()'))` on `id`, and the trait sets `$incrementing = true` / `$keyType = 'string'` so Eloquent reads the generated key back through `INSERT ... RETURNING`. Consumers on a uuid7 install built before this release **must run the new upgrade migration** (`2026_09_15_000000_add_default_uuidv7_to_four_corners_ids`), which sets the default on the existing tables; without it the next insert fails with a not-null violation. `incrementing` mode is unchanged and still runs anywhere
+- The test suite runs against real PostgreSQL (DDEV `db`, database `testing`) instead of SQLite in-memory, because the schema now depends on a database-side function SQLite cannot express
+
+### Added
+- `DatabaseGeneratedKeysTest` proves the key is never set before the insert, that every package table carries the default, and that the upgrade migration is idempotent
+
 ## [0.2.0] - 2026-08-08
 
 ### Changed

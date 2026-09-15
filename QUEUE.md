@@ -4,6 +4,12 @@
 > convention: `$CLAUDE_HARNESS_DIR/notes/implementation-queue.md`. Hand-editing is fine.
 
 ## Queued
+### `getMetricsSummary()` uses MySQL/SQLite JSON syntax that PostgreSQL rejects
+- **Added**: 2026-09-15 · uuid7 compliance pass
+- **Tier**: SOLO
+- **Why deferred**: found while moving the suite to Postgres; no test exercises it, and it is unrelated to the key change that was in hand
+- **Context**: `EloquentAnnotationRepository::getMetricsSummary()` selects `AVG(JSON_EXTRACT(corner_adjustments, "$.mean"))`. `JSON_EXTRACT` does not exist in PostgreSQL and the double-quoted `"$.mean"` is an identifier there, so the call fails on every Postgres install (NBSS included). Port it to `(corner_adjustments->>'mean')::numeric` behind a driver check, or use the query builder's JSON path syntax `corner_adjustments->mean`, and add a Feature test that runs it against the real database.
+
 ### `DocumentAnnotator` declares a `cancel` event that can never fire
 - **Added**: 2026-08-08 · Track P frontend gating
 - **Tier**: SOLO (needs a UI decision first)

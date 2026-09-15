@@ -39,7 +39,7 @@ describe('uuid7 mode', function (): void {
     it('builds annotated_by as a uuid column', function (): void {
         $type = Schema::getColumnType(TablePrefixer::prefix('document_annotations'), 'annotated_by');
 
-        expect($type)->toBe('varchar');
+        expect($type)->toBe('uuid');
     });
 
     it('round-trips a uuid annotated_by unmangled through create and retrieve', function (): void {
@@ -68,7 +68,7 @@ describe('uuid7 mode', function (): void {
 
         $type = Schema::getColumnType(TablePrefixer::prefix('document_annotations'), 'tenant_id');
 
-        expect($type)->toBe('varchar');
+        expect($type)->toBe('uuid');
     });
 
     it('stores the authenticated uuid user id unmangled when rejecting via http', function (): void {
@@ -107,7 +107,7 @@ describe('incrementing mode', function (): void {
 
         $type = Schema::getColumnType(TablePrefixer::prefix('document_annotations'), 'annotated_by');
 
-        expect($type)->toBe('integer');
+        expect($type)->toBe('int8');
     });
 
     it('round-trips an integer annotated_by through create and retrieve', function (): void {
@@ -137,7 +137,7 @@ describe('incrementing mode', function (): void {
 
         $type = Schema::getColumnType(TablePrefixer::prefix('document_annotations'), 'tenant_id');
 
-        expect($type)->toBe('integer');
+        expect($type)->toBe('int8');
     });
 
     it('casts the authenticated user id to int when rejecting via http', function (): void {

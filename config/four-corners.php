@@ -20,6 +20,11 @@ return [
     | Configure whether to use auto-incrementing IDs or UUID7.
     | Options: 'incrementing', 'uuid7'
     |
+    | In uuid7 mode the database generates every key via PostgreSQL 18's
+    | native uuidv7() column default; nothing in this package mints a key in
+    | PHP. Installs built before 0.3.0 must run the shipped upgrade migration
+    | so their existing tables carry that default.
+    |
     */
     'id_type' => env('FOUR_CORNERS_ID_TYPE', 'uuid7'),
 

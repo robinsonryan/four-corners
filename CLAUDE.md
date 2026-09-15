@@ -150,12 +150,12 @@ copy from the unauthenticated route `four-corners/opencv.js`. Point
 
 ## Testing
 
-Pest + Orchestra Testbench. **This package is the exception to the stack's real-Postgres
-rule** — `tests/TestCase.php` configures SQLite `:memory:` and works fine, because nothing
-here depends on database-side `uuidv7()` defaults (ids are stamped in PHP by
-`ConfiguresIdentifiers`). Don't "fix" it toward Postgres without a reason.
+Pest + Orchestra Testbench, against **real PostgreSQL** — the DDEV `db` service, database
+`testing` (create it once with `ddev exec 'psql -h db -U db -d postgres -c "create database testing"'`
+if it is missing). SQLite is not an option: in `uuid7` mode the schema's `uuidv7()` column default
+is the only thing that generates a key, and SQLite cannot express it.
 
-`TestCase` also forces `id_type` to `uuid7` and strips `auth` from the route middleware, so
+`TestCase` forces `id_type` to `uuid7` and strips `auth` from the route middleware, so
 HTTP tests hit the controllers directly. Spatie Laravel Data's full config is inlined there
 because Testbench does not load the package's own config.
 
