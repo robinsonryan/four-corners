@@ -1,0 +1,4 @@
+schema: 1
+project: four-corners
+profile: laravel-package
+add: [vue, typescript, tailwind, nuxt-ui]
